@@ -82,7 +82,7 @@ iPad 等平板按实际可用空间展示两侧工具，较窄时使用紧凑入
 3. 选择跟踪最新版本，添加后在社区插件列表启用 **Carrot Home**。
 4. 从左侧功能区或命令面板打开 **Carrot Home**。
 
-当前版本为 **2.2.3**。新安装会自动套用单页六卡片默认布局，未安装 TaskNotes 或 Carrot Gantt 时对应卡片会直接提示所需插件；标题可读性保护默认关闭，可从 **设置 → Carrot Home → 外观 → 标题可读性保护** 手动开启，升级保留已有明确选择。下载与发布说明请查看 [Release](https://github.com/carrot-tree/carrot-home/releases/latest)。BRAT 的自动检查开关决定是否自动检查更新；固定历史版本的条目不会跟随最新版。
+当前版本为 **2.2.4**。新安装会自动套用单页六卡片默认布局，支持宽屏自由布局与窄屏（`<= 720px`）独立单列排序/调高，未安装 TaskNotes 或 Carrot Gantt 时对应卡片会直接提示所需插件；标题可读性保护默认关闭，可从 **设置 → Carrot Home → 外观 → 标题可读性保护** 手动开启，升级保留已有明确选择。下载与发布说明请查看 [Release](https://github.com/carrot-tree/carrot-home/releases/latest)。BRAT 的自动检查开关决定是否自动检查更新；固定历史版本的条目不会跟随最新版。
 
 ### 按需安装配套插件
 
