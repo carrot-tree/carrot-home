@@ -92,6 +92,8 @@ function carrotBackupReliabilityCore({kinds, defaults = {}}) {
     for (const key of ['w','h','fw']) if (own(result, key) && result[key] <= 0) fail(`${path}.${key} 必须大于 0`);
     for (const key of ['fy','fh']) if (own(result, key) && result[key] < 0) fail(`${path}.${key} 不能小于 0`);
     for (const key of ['fx','fw','cardOpacity']) numeric(result, key, path, 0, 1);
+    numeric(result, 'compactOrder', path, 0);
+    numeric(result, 'compactHeight', path, 100, 1600);
     fields(result, {editable:'boolean',livePreview:'boolean',hideBaseHeader:'boolean',tileAutoFlow:'boolean',showOpenButton:'boolean',sandboxTrusted:'boolean',pinned:'boolean'}, path);
     validateConfig(result, path);
     if (customReading(result)) result.reading.untrustedImported = true;

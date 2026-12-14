@@ -12127,7 +12127,7 @@ body.hearth-dv-resizing {
 }
 
 @container carrot-dashboard (max-width: 720px) {
-  .hearth-grid:not(.is-arranging) {
+  .hearth-grid {
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -12139,12 +12139,12 @@ body.hearth-dv-resizing {
   /* Frost masks are calculated from free-form coordinates. In flow mode the
      card surface remains translucent, but the stale coordinate masks must not
      be painted behind a completely different layout. */
-  .hearth-grid:not(.is-arranging) > .hearth-frost-root,
-  .hearth-grid:not(.is-arranging) > .hearth-align-guide {
+  .hearth-grid > .hearth-frost-root,
+  .hearth-grid > .hearth-align-guide {
     display: none !important;
   }
 
-  .hearth-grid:not(.is-arranging) > .hearth-card {
+  .hearth-grid > .hearth-card {
     position: relative !important;
     inset: auto !important;
     left: auto !important;
@@ -12158,31 +12158,264 @@ body.hearth-dv-resizing {
 
   /* Data-dense cards need a definite viewport so their existing internal
      scrollers still work instead of expanding thousands of pixels down-page. */
-  .hearth-grid:not(.is-arranging) > .hearth-card:has(.hearth-tasks-wrap) {
+  .hearth-grid > .hearth-card:not(.has-compact-height):has(.hearth-tasks-wrap) {
     height: clamp(520px, 74svh, 760px) !important;
   }
 
-  .hearth-grid:not(.is-arranging) > .hearth-card:has(.hearth-sched) {
+  .hearth-grid > .hearth-card:not(.has-compact-height):has(.hearth-sched) {
     height: clamp(500px, 72svh, 720px) !important;
   }
 
-  .hearth-grid:not(.is-arranging) > .hearth-card:has(.hearth-clock) {
+  .hearth-grid > .hearth-card:not(.has-compact-height):has(.hearth-clock) {
     min-height: 118px;
   }
 
   /* In narrow mode Hearth Gantt renders a lightweight launcher instead of
      the full timeline. Let that card collapse to the launcher content. */
-  .hearth-grid:not(.is-arranging)
-    > .hearth-card:has(.hearth-gantt-view.is-compact-entry) {
+  .hearth-grid
+    > .hearth-card:not(.has-compact-height):has(.hearth-gantt-view.is-compact-entry) {
     min-height: 0;
     height: auto !important;
   }
 
-  .hearth-grid:not(.is-arranging)
-    > .hearth-card:has(.hearth-gantt-view.is-compact-entry)
+  .hearth-grid
+    > .hearth-card:not(.has-compact-height):has(.hearth-gantt-view.is-compact-entry)
     > .hearth-card-body {
     min-height: 0;
     overflow: visible;
+  }
+
+  .hearth-grid > .hearth-card.has-compact-height {
+    height: var(--hearth-compact-height) !important;
+    min-height: 100px !important;
+  }
+
+  .hearth-grid > .hearth-card > .hearth-resize-handle:not(.hearth-compact-resize-handle) {
+    display: none !important;
+  }
+}
+
+/* Mirror compact flow layout on the JS-tracked state class so arranging mode
+   and environments without container-query support stay strictly in sync. */
+.hearth-grid.is-compact-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.hearth-grid.is-compact-layout > .hearth-frost-root,
+.hearth-grid.is-compact-layout > .hearth-align-guide {
+  display: none !important;
+}
+
+.hearth-grid.is-compact-layout > .hearth-card {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 140px;
+  flex: 0 0 auto;
+  transform: none !important;
+}
+
+.hearth-grid.is-compact-layout > .hearth-card:not(.has-compact-height):has(.hearth-tasks-wrap) {
+  height: clamp(520px, 74svh, 760px) !important;
+}
+
+.hearth-grid.is-compact-layout > .hearth-card:not(.has-compact-height):has(.hearth-sched) {
+  height: clamp(500px, 72svh, 720px) !important;
+}
+
+.hearth-grid.is-compact-layout > .hearth-card:not(.has-compact-height):has(.hearth-clock) {
+  min-height: 118px;
+}
+
+.hearth-grid.is-compact-layout
+  > .hearth-card:not(.has-compact-height):has(.hearth-gantt-view.is-compact-entry) {
+  min-height: 0;
+  height: auto !important;
+}
+
+.hearth-grid.is-compact-layout
+  > .hearth-card:not(.has-compact-height):has(.hearth-gantt-view.is-compact-entry)
+  > .hearth-card-body {
+  min-height: 0;
+  overflow: visible;
+}
+
+.hearth-grid.is-compact-layout > .hearth-card.has-compact-height {
+  height: var(--hearth-compact-height) !important;
+  min-height: 100px !important;
+}
+
+.hearth-grid.is-compact-layout > .hearth-card > .hearth-resize-handle:not(.hearth-compact-resize-handle) {
+  display: none !important;
+}
+
+/* Release fit-to-page scroll lock in compact mode even on wide desktop viewports
+   when Home is hosted inside a narrow split pane (<= 720px). */
+.hearth-scroll.hearth-fit.is-compact-layout,
+.hearth-scroll.hearth-fit:has(.hearth-grid.is-compact-layout) {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.hearth-scroll.hearth-fit.is-compact-layout .hearth-inner,
+.hearth-scroll.hearth-fit:has(.hearth-grid.is-compact-layout) .hearth-inner {
+  height: auto;
+  min-height: 100%;
+}
+
+/* Compact arrange mode: single-column reorder buttons, drag indicator & bottom resize grip. */
+.hearth-grid.is-compact-layout.is-arranging .hearth-card-head.is-editing {
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.hearth-grid.is-compact-layout.is-arranging .hearth-card-action {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.hearth-grid.is-compact-layout.is-arranging .hearth-card-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: var(--background-modifier-border);
+  color: var(--text-faint);
+}
+
+.hearth-grid.is-compact-layout.is-arranging .hearth-card-action.is-hidden {
+  display: none;
+}
+
+.hearth-compact-drag-handle {
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.hearth-card.is-compact-dragging .hearth-compact-drag-handle {
+  cursor: grabbing;
+}
+
+.hearth-card.is-compact-dragging {
+  opacity: 0.72;
+  z-index: 20;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+}
+
+.hearth-compact-drop-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 28%, transparent);
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0;
+  transform: translateY(-1.5px);
+  transition: opacity 80ms ease;
+}
+
+.hearth-compact-drop-indicator.is-visible {
+  opacity: 1;
+}
+
+.hearth-compact-drop-indicator::before,
+.hearth-compact-drop-indicator::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  transform: translateY(-50%);
+}
+
+.hearth-compact-drop-indicator::before {
+  left: -2px;
+}
+
+.hearth-compact-drop-indicator::after {
+  right: -2px;
+}
+
+.hearth-resize-handle.is-s.hearth-compact-resize-handle {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.hearth-compact-resize-pill {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 42%, transparent);
+  transition: background-color 120ms ease, width 120ms ease;
+  pointer-events: none;
+}
+
+.hearth-compact-resize-handle:hover .hearth-compact-resize-pill,
+.hearth-card.is-compact-resizing .hearth-compact-resize-pill {
+  width: 56px;
+  background: var(--interactive-accent);
+}
+
+.hearth-compact-height-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 18px;
+  z-index: 9;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 100ms ease, transform 100ms ease;
+}
+
+.hearth-card.is-compact-resizing .hearth-compact-height-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (pointer: coarse) {
+  .hearth-grid.is-compact-layout.is-arranging .hearth-compact-drag-overlay {
+    touch-action: pan-y;
+  }
+
+  .hearth-resize-handle.is-s.hearth-compact-resize-handle {
+    height: 22px;
+    padding-bottom: 6px;
+  }
+
+  .hearth-compact-resize-pill {
+    width: 48px;
+    height: 5px;
   }
 }
 

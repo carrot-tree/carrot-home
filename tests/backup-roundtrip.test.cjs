@@ -44,7 +44,7 @@ function harness({input = null, saveError = null, backupError = null} = {}) {
 }
 
 function fixtureCard(kind, index = 0) {
-  const card = {id:`card-${kind}-${index}`,kind,title:`自定义 ${kind}`,x:0,y:index,w:4,h:3,fx:.1,fw:.4,fy:index*20,fh:120,extension:{label:'保留我',nested:[{custom:'value'}]}};
+  const card = {id:`card-${kind}-${index}`,kind,title:`自定义 ${kind}`,x:0,y:index,w:4,h:3,fx:.1,fw:.4,fy:index*20,fh:120,compactOrder:index,compactHeight:180 + (index % 5) * 40,extension:{label:'保留我',nested:[{custom:'value'}]}};
   const config = {
     reading:{script:'dv.container.textContent = "原样保留脚本"',custom:{accountView:'local'}},
     embed:{target:'资料/说明.md',editable:true},daily:{editable:true},web:{url:'https://example.invalid'},

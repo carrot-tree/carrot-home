@@ -18,7 +18,7 @@ const bootstrap = read('src/brat-bootstrap.js')
     .replace('__CARROT_EMBEDDED_DEFAULTS__', () => JSON.stringify(defaults))
     .replace('__CARROT_EMBEDDED_SAMPLES__', () => JSON.stringify(samples));
 const runtimeModules = [
-    'src/home-base.js', 'src/modal-style.js', 'src/tasks-workspace.js',
+    'src/home-base.js', 'src/compact-layout.js', 'src/modal-style.js', 'src/tasks-workspace.js',
     'src/sticky-notes-core.js', 'src/sticky-notes-ui.js', 'src/focus-moment.js',
     'src/top-area.js', 'src/top-area-settings.js', 'src/backup-reliability.js',
     'src/workbench-polish.js', 'src/dashboard-shortcuts.js', 'src/tooltip-policy.js'

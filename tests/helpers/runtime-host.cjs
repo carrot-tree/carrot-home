@@ -60,7 +60,7 @@ function installTimers(window) {
   };
 }
 
-function installDOM(window, metrics) {
+function installDOM(window, metrics, layoutState) {
   const {document, Element} = window;
   Object.assign(Element.prototype, {
     createEl(tag, opts = {}) {
@@ -86,10 +86,25 @@ function installDOM(window, metrics) {
     setAttr(key,value) { this.setAttribute(key,value); },
     getBoundingClientRect() {
       metrics.layout++;
+      if (this.__testRect) {
+        const [x,y,w,h] = this.__testRect;
+        return new window.DOMRect(x,y,w,h);
+      }
+      const w = layoutState.dashboardWidth;
+      if (this.classList.contains('hearth-card') && this.parentElement?.classList.contains('is-compact-layout')) {
+        const cards = [...this.parentElement.children].filter(el => el.classList.contains('hearth-card'));
+        let y = 350;
+        for (const card of cards) {
+          const raw = parseFloat(card.style.getPropertyValue('--hearth-compact-height'));
+          const h = Number.isFinite(raw) && raw > 0 ? raw : 180;
+          if (card === this) return new window.DOMRect(0, y, w, h);
+          y += h + 14;
+        }
+      }
       const bounds = {
-        'hearth-header':[0,10,1300,300], 'hearth-inner':[0,0,1300,950],
+        'hearth-header':[0,10,w,300], 'hearth-inner':[0,0,w,950],
         'hearth-title':[450,115,400,45], 'hearth-search-wrap':[455,170,390,35],
-        'hearth-dashboard':[0,330,1300,600], 'hearth-card':[0,350,305,180]
+        'hearth-dashboard':[0,330,w,600], 'hearth-grid':[0,350,w,600], 'hearth-card':[0,350,305,180]
       };
       const [x,y,width,height] = bounds[this.classList[0]] || [0,0,0,0];
       return new window.DOMRect(x,y,width,height);
@@ -131,17 +146,40 @@ function installDOM(window, metrics) {
   }
   for (const target of [window,document,document.body]) trackTarget(target);
   const observers = new Map();
+  const resizeObservers = new Map();
   for (const name of ['MutationObserver','ResizeObserver','IntersectionObserver']) {
-    const Base = window[name] || class {observe() {} disconnect() {}};
+    const Base = window[name] || class {constructor(cb){this._cb=cb;} observe() {} disconnect() {}};
     window[name] = class extends Base {
-      observe(...args) { observers.set(this,name); super.observe(...args); }
-      disconnect() { observers.delete(this); super.disconnect(); }
+      constructor(...args) { super(...args); if (name === 'ResizeObserver') this._resizeCb = args[0]; }
+      observe(...args) {
+        observers.set(this,name);
+        if (name === 'ResizeObserver') {
+          let targets = resizeObservers.get(this);
+          if (!targets) { targets = new Set(); resizeObservers.set(this, targets); }
+          if (args[0]) targets.add(args[0]);
+        }
+        super.observe(...args);
+      }
+      disconnect() {
+        observers.delete(this);
+        if (name === 'ResizeObserver') resizeObservers.delete(this);
+        super.disconnect();
+      }
     };
   }
-  return {durableListeners, observers, trackTarget};
+  function triggerResize(filterTarget) {
+    for (const [instance, targets] of [...resizeObservers.entries()]) {
+      if (!resizeObservers.has(instance)) continue;
+      const matched = filterTarget ? [...targets].filter(el => el === filterTarget) : [...targets];
+      if (matched.length && typeof instance._resizeCb === 'function') {
+        instance._resizeCb(matched.map(target => ({target, contentRect: target.getBoundingClientRect?.()})), instance);
+      }
+    }
+  }
+  return {durableListeners, observers, trackTarget, triggerResize};
 }
 
-async function openRuntime(t, {cards, settings = {}, layoutDeferred = false} = {}) {
+async function openRuntime(t, {cards, pinnedCards, settings = {}, layoutDeferred = false, dashboardWidth = 1300} = {}) {
   const errors = [], requests = [], notices = [], modals = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error));
@@ -155,7 +193,8 @@ async function openRuntime(t, {cards, settings = {}, layoutDeferred = false} = {
   const {window} = dom, {document} = window;
   await settle(); // let the document complete its own load event
   const metrics = {layout:0, svg:0};
-  const {durableListeners,observers,trackTarget} = installDOM(window,metrics);
+  const layoutState = {dashboardWidth};
+  const {durableListeners,observers,trackTarget,triggerResize} = installDOM(window,metrics,layoutState);
   const clock = installTimers(window);
   const noNetwork = url => { requests.push(url?.url || String(url)); return Promise.reject(new Error('Unexpected request')); };
   window.fetch = noNetwork;
@@ -174,6 +213,7 @@ async function openRuntime(t, {cards, settings = {}, layoutDeferred = false} = {
   let view, tab, plugin, leaf;
   let saved = Object.assign(structuredClone(defaults),{openOnStartup:false,setupStatus:'done'},settings);
   if (cards) saved.dashboards[0].cards = cards.map((card,i) => ({id:'fixture-'+i,x:0,y:i*3,w:6,h:3,...card}));
+  if (pinnedCards) saved.pinnedCards = pinnedCards.map((card,i) => ({id:'pinned-'+i,pinned:true,x:0,y:i*3,w:6,h:3,...card}));
   class TFile {
     constructor(name,frontmatter = {}) {
       this.path = name; this.name = name.split('/').pop(); this.basename = this.name.replace(/\.md$/,'');
@@ -313,6 +353,11 @@ async function openRuntime(t, {cards, settings = {}, layoutDeferred = false} = {
     const count=clock.calls; await clock.advance(120000); assert.equal(clock.calls,count);
     checkErrors();
   }
-  return {app,plugin,view,tab,commands,document,window,clock,metrics,observers,requests,urls,notices,modals,ordinary,task,openedFiles,unload};
+  function setDashboardWidth(nextWidth) {
+    layoutState.dashboardWidth = nextWidth;
+    triggerResize();
+  }
+  function getSaved() { return structuredClone(saved); }
+  return {app,plugin,view,tab,commands,document,window,clock,metrics,observers,requests,urls,notices,modals,ordinary,task,openedFiles,unload,setDashboardWidth,triggerResize,getSaved};
 }
 module.exports = {openRuntime,settle};
