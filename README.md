@@ -11,7 +11,7 @@
 > 3. **Obsidian 核心插件与左侧按钮**：按需开启核心插件 **书签**、**日记**、**白板**、**录音机**；如果看不到 Obsidian 最左侧竖条里的 **🥕 图标**，请确认已在社区插件列表启用 Carrot Home，并在 **设置 → 外观 → 界面** 打开 **显示功能区（Show ribbon）**。
 > 4. **背景壁纸与主题色**：展示图里的插画壁纸和浅绿强调色属于演示自定义外观，默认安装使用内置渐变背景，可在 **设置 → Carrot Home → 背景** 和 Obsidian 外观设置中自行更换。
 
-Carrot Home 基于 [ondreu/Hearth](https://github.com/ondreu/Hearth) 定制，在首页中组合时钟、日历、书签、最近笔记、TaskNotes 任务工作区与 Carrot Gantt 项目甘特图。保留 Hearth 的来源说明与 MIT 版权声明。
+Carrot Home 基于 [ondreu/Hearth](https://github.com/ondreu/Hearth) 定制，在首页中组合时钟、日历、书签、最近笔记、TaskNotes 任务工作区与 Carrot Gantt 项目甘特图。本项目采用 **MITNC-1.0（MIT + NO CLAUDE License）** 许可，并保留上游 Hearth 的来源说明与 MIT 版权声明。
 
 [安装与更新](#安装与更新) · [效果展示](#效果展示) · [任务工作区详解](docs/tasks.md) · [最新 Release](https://github.com/carrot-tree/carrot-home/releases/latest)
 
@@ -114,9 +114,11 @@ iPad 等平板按实际可用空间展示两侧工具，较窄时使用紧凑入
 
 ## Hearth 来源与许可
 
-Carrot Home 是 [Hearth](https://github.com/ondreu/Hearth) 的定制发行版，本仓库保留 GitHub Fork 关系。感谢 [ondreu](https://github.com/ondreu) 提供的原始项目；保留上游 `Copyright (c) 2026 ondreu`、MIT 许可证及原有 manifest 署名。
+Carrot Home 的修改、新增内容及整体发行版采用 **MIT + NO CLAUDE License（MITNC-1.0，`LicenseRef-MITNC-1.0`）** 许可（`Copyright (c) 2026 carrot-tree`），完整条款见 [LICENSE](LICENSE)。
 
-此发行版由 [carrot-tree](https://github.com/carrot-tree) 维护。许可与署名说明见 [LICENSE](LICENSE) 和 [NOTICE.md](NOTICE.md)。TaskNotes、Dataview 与 Carrot Gantt 均为独立插件。
+Carrot Home 是 [Hearth](https://github.com/ondreu/Hearth) 的定制发行版，本仓库保留 GitHub Fork 关系。感谢 [ondreu](https://github.com/ondreu) 提供的原始项目；上游 Hearth 原始代码部分继续遵循其原有 MIT 许可证，并保留上游 `Copyright (c) 2026 ondreu`、完整 MIT 许可声明及原有 manifest 署名。
+
+此发行版由 [carrot-tree](https://github.com/carrot-tree) 维护。详细许可与署名说明见 [LICENSE](LICENSE) 和 [NOTICE.md](NOTICE.md)。TaskNotes、Dataview 与 Carrot Gantt 均为独立插件。
 
 <details>
 <summary>从旧仓库迁移的说明</summary>
